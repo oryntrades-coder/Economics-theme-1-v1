@@ -1,0 +1,346 @@
+export const sections = [
+  { id: '1.1', title: 'Nature of economics', description: 'Scarcity, choices and the way economists think.', icon: 'landmark' },
+  { id: '1.2', title: 'How markets work', description: 'Demand, supply, elasticity and price formation.', icon: 'chart' },
+  { id: '1.3', title: 'Market failure', description: 'Why market outcomes can fall short of social efficiency.', icon: 'layers' },
+  { id: '1.4', title: 'Government intervention', description: 'Policy instruments, trade-offs and government failure.', icon: 'sliders' },
+] as const
+
+export const diagramNames = {
+  ppf: 'Production possibility frontier',
+  demand: 'Demand and marginal willingness to pay',
+  supply: 'Supply and marginal cost',
+  market: 'Market equilibrium and disequilibrium',
+  ped: 'Price elasticity of demand',
+  pes: 'Price elasticity of supply',
+  surplus: 'Consumer and producer surplus',
+  tax: 'Specific and ad valorem taxes',
+  subsidy: 'Per-unit subsidy',
+  negative: 'Negative production externality',
+  positive: 'Positive consumption externality',
+  negativeConsumption: 'Negative consumption externality',
+  positiveProduction: 'Positive production externality',
+  ceiling: 'Maximum price',
+  floor: 'Minimum price',
+  permits: 'Tradable pollution permits',
+} as const
+
+export type DiagramId = keyof typeof diagramNames
+export type Requirement = { letter: string; objective: string; explanation: string }
+export type Definition = { term: string; meaning: string }
+export type Topic = {
+  id: string; title: string; sourcePages: string; requirements: Requirement[];
+  definitions: Definition[]; chain: string[]; example: string; mastery: string;
+  pitfall: string; summary: string; supplement?: string; worked?: string; diagrams: DiagramId[];
+}
+
+type Lesson = Omit<Topic, 'requirements' | 'definitions' | 'diagrams' | 'chain'> & {
+  req: [string, string][]; terms: [string, string][]; chain: string; diagrams?: DiagramId[];
+}
+const lesson = ({ req, terms, chain, diagrams = [], ...details }: Lesson): Topic => ({
+  ...details, requirements: req.map(([objective, explanation], i) => ({
+    letter: String.fromCharCode(97 + i), objective, explanation,
+  })), definitions: terms.map(([term, meaning]) => ({ term, meaning })), chain: chain.split(' → '), diagrams,
+})
+
+export const topics = [
+lesson({
+  id: '1.1.1', title: 'Economics as a social science', sourcePages: '1.1 notes, PDF p. 2',
+  req: [
+    ['Develop economic models and explain why assumptions are needed.', 'Start with a question about behaviour, specify relationships and assumptions, derive a testable prediction, then compare it with evidence. A model deliberately leaves detail out to isolate a mechanism. Supply and demand models, for example, typically treat buyers and sellers as responding to prices. A useful model may predict aggregate behaviour even if individual decisions vary. Evidence can prompt refinement or rejection.'],
+    ['Use the ceteris paribus assumption when building models.', 'Ceteris paribus holds other relevant influences fixed while examining the effect of one change. The effect of a change in coffee prices on coffee purchases assumes incomes, tastes and the price of tea are unchanged. Observed changes often combine several movements and shifts.'],
+    ['Explain the limitations of scientific experiments in economics.', 'Economists cannot repeat an entire economy under laboratory conditions or ethically assign major shocks such as unemployment. Historical comparisons have confounders, people may change behaviour when studied, and findings may depend on institutions and time.'],
+  ],
+  terms: [['Economic model', 'A simplified representation of an economic relationship.'], ['Ceteris paribus', 'Other relevant factors held constant.'], ['Hypothesis', 'A proposition that can be tested against evidence.']],
+  chain: 'Bus fares rise → Holding income and alternatives fixed, fewer journeys are demanded → Rail disruption could independently increase bus demand → Observed passenger numbers alone cannot isolate the fare effect',
+  example: 'A council comparing travel after a fare change could use an otherwise similar route without a fare change. A simultaneous change in rail service on the treated route would weaken the comparison.',
+  mastery: 'Separate prediction from identification. An estimate is useful for policy only if the comparison isolates the cause and the result carries over to the population or market in question.',
+  pitfall: 'Avoid treating a model assumption as an observed fact or interpreting correlation as causation.',
+  summary: 'Models simplify behaviour, ceteris paribus isolates a relationship, and evidence tests its usefulness.',
+  supplement: 'Controlled field and laboratory experiments and natural experiments do exist in economics. The specification point concerns why full control, ethical assignment and replication are often infeasible, particularly for whole economies.',
+}),
+lesson({
+  id:'1.1.2', title:'Positive and normative economic statements', sourcePages:'1.1 notes, PDF p. 3',
+  req:[
+    ['Distinguish positive and normative economic statements.', 'Positive statements make claims that evidence could support or contradict, including conditional forecasts and claims that subsequently prove false. Normative statements rely on a judgement about what is desirable or fair. A sentence can contain both a testable premise and a value-based recommendation.'],
+    ['Explain how value judgements influence economic decisions and policy.', 'Evidence can estimate consequences. Deciding how to weigh efficiency, fairness, freedom of choice and the welfare of different people requires values. Two policymakers can agree on the estimated effects of a tax and recommend different policies because they weight the costs and benefits differently.'],
+  ], terms:[['Positive statement','A proposition that in principle can be tested against evidence.'],['Normative statement','A proposition that depends on a value judgement.'],['Value judgement','A view about the relative desirability of outcomes or principles.']],
+  chain:'A duty is forecast to cut purchases → The forecast can be tested → A policymaker weights health gains against the burden on low-income consumers → The weighting informs the recommendation',
+  example:'“A higher duty would reduce cigarette purchases by 4%” is positive. “The health benefits justify a higher duty” is normative, even if supported by robust evidence.',
+  mastery:'Operationalise ambiguous claims. “This project is more efficient” becomes testable once the output, inputs, time period and measure of efficiency are specified. The choice of which outcome to maximise can reflect values.',
+  pitfall:'Future tense and uncertainty do not turn a testable prediction into an opinion. Identify exactly which clause contains the judgement.',
+  summary:'Positive claims are testable. Normative claims depend on values. Policy reasoning can combine both.',
+}),
+lesson({
+  id:'1.1.3', title:'The economic problem', sourcePages:'1.1 notes, PDF pp. 3–4',
+  req:[
+    ['Explain scarcity when wants are unlimited and resources are finite.', 'Land, labour, capital and enterprise are limited relative to wants. Choosing what to produce, how to produce it and who receives it follows from these constraints. A resource can be abundant in physical terms and still be scarce where and when demand is high. A shortage describes excess demand at a given price. Scarcity persists even when a market clears.'],
+    ['Distinguish renewable from non-renewable resources.', 'A fish stock or forest can regenerate, but harvesting above replenishment depletes the stock. Oil, coal and gas replenish too slowly on the human timescale. Better extraction can expand economically recoverable reserves without making the physical resource renewable.'],
+    ['Explain opportunity cost for consumers, producers and government.', 'A household choosing a bus pass may forgo its next-best leisure purchase. A producer using floor space for bicycles forgoes the best alternative output or rental income. A council funding a library may forgo expanded bus services. The comparison is with the highest-valued feasible alternative.'],
+  ], terms:[['Scarcity','Resources are limited relative to the wants they could satisfy.'],['Opportunity cost','The value of the next-best alternative forgone.'],['Renewable resource','A resource capable of replenishment on a relevant timescale.']],
+  chain:'A council has one available plot → It ranks a clinic, school and car park → It builds the clinic → The value of the school is forgone if the school was next best',
+  example:'A fishery adds 100 tonnes through natural growth and lands 140 tonnes this season. Holding other changes fixed, the stock falls 40 tonnes even though fish are renewable.',
+  mastery:'Measure opportunity cost at the margin. Extra staff allocated to evening appointments can have a low cost while unused capacity exists and a high cost when staff have to cancel daytime care.',
+  pitfall:'Do not add every rejected alternative or identify the cash outlay alone as the opportunity cost.',
+  summary:'Scarcity forces choices. Every use of a scarce resource carries the value of its next-best use.',
+}),
+lesson({
+  id:'1.1.4', title:'Production possibility frontiers', sourcePages:'1.1 notes, PDF pp. 5–8', diagrams:['ppf'],
+  req:[
+    ['Use a PPF to show maximum productive potential, marginal opportunity cost, growth or decline, productive efficiency, and attainable or unattainable output.', 'A production possibility frontier shows maximum feasible combinations given resources and technology. Points on it are productively efficient, points inside attainable but inefficient, and points outside currently unattainable. A bowed-out frontier represents increasing marginal opportunity cost as increasingly unsuitable resources switch between uses. A straight frontier represents constant marginal opportunity cost.'],
+    ['Distinguish movements along the frontier from shifts and explain their causes.', 'Reallocating fully employed resources changes the output mix along the PPF. Bringing idle workers into employment moves an inside point toward the existing frontier. More resources or better technology can shift it outwards, and destroyed capital can shift it inwards. A sector-specific innovation can rotate or reshape it.'],
+    ['Distinguish capital goods from consumer goods.', 'Capital goods such as factory machinery are produced inputs used to make other goods. Consumer goods meet current wants directly. More capital production may mean less current consumption but higher future productive capacity if net investment is positive and productive.'],
+  ], terms:[['PPF','The boundary of maximum feasible combinations of two outputs.'],['Productive efficiency','No more of one output can be produced without reducing another, given resources and technology.'],['Capital goods','Produced assets used in further production.']],
+  chain:'Transfer engineers to machinery production → Forgo current consumer output along the PPF → Productive capital accumulates if investment exceeds depreciation → Future capacity can expand',
+  example:'A flood that destroys factories can shift the frontier inwards. A demand slowdown leaving intact factories idle puts actual production inside it.',
+  worked:'Moving from (20 consumer goods, 60 capital goods) to (30, 52) gains 10 consumer goods and sacrifices 8 capital goods. Average opportunity cost over that interval is 0.8 capital goods per extra consumer good.',
+  mastery:'Every frontier point is productively efficient, but identifying the allocatively preferred point requires preferences or social benefits. An outward shift can occur alongside a fall in actual output.',
+  pitfall:'An inside-to-boundary recovery raises actual output without necessarily increasing potential output.',
+  summary:'Read the axes, locate the point, calculate the trade-off and distinguish reallocation, recovery and capacity change.',
+}),
+lesson({
+  id:'1.1.5', title:'Specialisation and the division of labour', sourcePages:'1.1 notes, PDF pp. 9–11',
+  req:[
+    ['Explain specialisation and division of labour with reference to Adam Smith.', 'Specialisation concentrates production on particular activities. Division of labour breaks production into tasks assigned to different workers. Smith’s pin factory illustrates faster skill acquisition, less switching time and scope for task-specific tools.'],
+    ['Assess advantages and disadvantages of dividing labour and specialising in production.', 'Repetition, simpler training and specialist equipment can raise output per worker and lower unit costs. Narrow jobs can reduce motivation or transferable skills. A fault at one stage can stop the line. Rotation and backup capacity can reduce vulnerability at a short-run cost.'],
+    ['Assess advantages and disadvantages of specialising in goods and services for trade.', 'Specialising in activities with lower opportunity cost can raise total output and enable exchange. An export-dependent economy may be exposed to a poor harvest, a fall in commodity prices, trade disruption or depletion of a resource. Gains depend on trading costs, concentration and how workers can adapt.'],
+    ['Explain the four functions of money.', 'A medium of exchange removes the need for both traders to want exactly what the other offers. A measure of value lets people compare prices. A store of value transfers purchasing power over time, subject to inflation. A method of deferred payment lets contracts state and settle future debts.'],
+  ], terms:[['Specialisation','Concentration on a narrower range of productive activities.'],['Division of labour','Splitting production into separate tasks.'],['Labour productivity','Output per worker or per hour worked.']],
+  chain:'Divide pin production into tasks → Repetition and specialised tools raise hourly output → Lower labour cost per unit → Competitive prices can rise less or fall, depending on the market',
+  example:'A specialist coffee exporter can buy imported machinery from export earnings. A poor harvest can cut domestic export income and raise the cost of relying on imports.',
+  mastery:'Productivity is physical output per input. Profit depends on revenue and all relevant costs. Highly specialised capital can create large losses when technology or consumer tastes change.',
+  pitfall:'Use lower opportunity cost when explaining the gains from trade. Distinguish the function of pricing today from the function of settling an agreed debt later.',
+  summary:'Division of labour raises potential productivity and interdependence. Trade and money enable specialisation.',
+  supplement:'The term comparative advantage means lower opportunity cost. A full numerical trade model belongs to Theme 4.',
+}),
+lesson({
+  id:'1.1.6', title:'Free market economies, mixed economy and command economy', sourcePages:'1.1 notes, PDF pp. 12–15',
+  req:[
+    ['Distinguish free market, mixed and command economies with reference to Adam Smith, Friedrich Hayek and Karl Marx.', 'In the free-market ideal, private ownership and prices coordinate most choices. Smith argued that competitive self-interest could coordinate production, while recognising roles for public works and institutions. Hayek stressed dispersed knowledge and how prices communicate it. Marx criticised private ownership of productive capital and class relations. Command systems use central decisions about output and allocation, and mixed systems combine market exchange with state activity.'],
+    ['Assess advantages and disadvantages of free market and command economies.', 'Markets give firms incentives to innovate, let consumers signal what they want and respond flexibly to local information. They can leave externalities unpriced, underprovide collective goods or distribute access according to purchasing power. Planning can prioritise infrastructure, basic services or coordinated investment, but collecting accurate local information is costly and targets can weaken incentives or generate shortages.'],
+    ['Explain the role of the state in a mixed economy.', 'The state can uphold contracts and property rights, tax or regulate spillovers, supply public goods, finance services, redistribute income and oversee competition. A mixed economy can finance a service collectively while contracting private production. Market failure creates a case for considering intervention, and government capacity affects the outcome.'],
+  ], terms:[['Free market economy','An economy where decentralised prices and private decisions allocate resources.'],['Command economy','An economy where central authorities largely determine allocation.'],['Mixed economy','An economy with both market allocation and significant state activity.']],
+  chain:'A rise in demand bids up prices → The price conveys dispersed information about relative scarcity → Expected returns encourage firms to reallocate inputs → The response depends on competition, entry and whether prices reflect social costs',
+  example:'A government can finance flood warnings from tax revenue and contract private firms to provide the technology. Funding and production are separate decisions.',
+  mastery:'Compare institutions for a specific problem and time period. Prices communicate relative scarcity, but costly information, unequal income and unpriced external costs change what those signals represent.',
+  pitfall:'Avoid describing Smith as rejecting every government function or treating Marx’s critique as a detailed blueprint for every centrally planned economy.',
+  summary:'Compare who owns resources, who makes allocation decisions and how incentives and information influence outcomes.',
+}),
+lesson({
+  id:'1.2.1', title:'Rational decision making', sourcePages:'1.2 notes, PDF p. 2',
+  req:[['Explain the assumptions that consumers maximise utility and firms maximise profit.', 'A consumer is modelled as selecting the most preferred feasible bundle given prices and income. At the margin, an unconstrained interior choice allocates spending so the extra utility per pound is comparable across uses. Firms are modelled as trying to maximise total revenue less total cost. The highest revenue or sales volume can coincide with lower profit if costs rise faster. These objectives yield predictions about responses to price changes.']],
+  terms:[['Utility','Satisfaction or benefit from consumption.'],['Profit','Total revenue minus total cost.'],['Budget constraint','The set of purchases affordable at given income and prices.']],
+  chain:'Inputs become dearer → The profit from the marginal unit falls → Some units cease to cover the extra cost of producing them → The firm contracts supply at the original selling price',
+  example:'At £8 per ticket and 90 tickets, profit is £720 − £500 = £220. At £10 per ticket and 75 tickets, profit is £750 − £565 = £185. The firm chooses £8 if these are the only strategies and it maximises profit.',
+  mastery:'Utility can include leisure, ethical preferences or helping someone else. Firms may instead prioritise growth, survival or a satisfactory profit, especially where managers and owners have different incentives.',
+  pitfall:'Do not use profit, revenue and sales interchangeably. A rational choice under constraints can look expensive to someone with different preferences.',
+  summary:'Consumers maximise utility subject to constraints. Firms maximise the difference between revenue and cost.',
+  supplement:'Marginal utility per pound illustrates the utility-maximising model and is an extension, not a formal Theme 1 requirement.',
+}),
+lesson({
+  id:'1.2.2', title:'Demand', sourcePages:'1.2 notes, PDF pp. 2–4', diagrams:['demand','market'],
+  req:[
+    ['Distinguish movements along the demand curve from shifts.', 'Demand is willingness and ability to buy at each price in a period. An own-price fall causes an extension of quantity demanded along a fixed curve. An own-price rise causes a contraction. An increase in demand means higher quantity demanded at a given price and shifts the curve right.'],
+    ['Explain the conditions that cause demand to shift.', 'Income, preferences, advertising, expectations, population, credit and prices of related goods can change willingness or ability to buy. More income raises demand for a normal good and reduces demand for an inferior good. A dearer substitute tends to raise demand for the good, while a dearer complement tends to reduce it.'],
+    ['Explain diminishing marginal utility and its effect on the demand curve.', 'Additional units can add less satisfaction than earlier units. Holding other influences constant and measuring willingness to pay in money, consumers may only buy further units at lower prices. Total utility may still increase while marginal utility falls.'],
+  ], terms:[['Effective demand','Desire backed by willingness and ability to pay.'],['Marginal utility','The additional satisfaction from an extra unit.'],['Substitute','A good that can satisfy a similar want.'],['Complement','A good usually consumed with another.']],
+  chain:'Train fares rise → Coaches become relatively cheaper substitutes → More coach trips are demanded at each coach fare → Demand for coaches shifts right',
+  example:'A hotter week shifts demand for ice cream right. An increase in the price of ice cream due to supply costs causes a movement along its demand curve.',
+  mastery:'Market demand sums quantities across buyers at each price. Population changes can shift market demand even if every current buyer’s individual demand is unchanged.',
+  pitfall:'Distinguish a shift in demand from a change in quantity demanded. Put price on the vertical axis.',
+  summary:'Own price changes cause movements. Other conditions change demand at a given price.',
+}),
+lesson({
+  id:'1.2.3', title:'Price, income and cross elasticities of demand', sourcePages:'1.2 notes, PDF pp. 4–10', diagrams:['ped','tax','subsidy'],
+  req:[
+    ['Understand price, income and cross elasticities of demand.', 'PED measures responsiveness of quantity demanded to the good’s own price. YED measures responsiveness to real income. XED measures responsiveness of demand for A to a change in the price of B. Elasticity is unit-free and uses proportional changes.'],
+    ['Calculate PED, YED and XED using formulae.', 'Divide the percentage change in quantity demanded by the percentage change in own price (PED), real income (YED) or the other good’s price (XED). Unless instructed otherwise, calculate percentage change relative to the starting value and keep the sign.'],
+    ['Interpret PED, YED and XED values.', 'PED is ordinarily negative. In magnitude, zero is perfectly inelastic, less than one is relatively inelastic, one is unit elastic, more than one is relatively elastic, and infinite elasticity is the perfectly elastic limit. YED below zero is inferior, above zero is normal, with 0 < YED < 1 typical of necessities and YED > 1 of luxuries. Positive XED indicates substitutes, negative XED complements and zero no measured relationship.'],
+    ['Explain what influences demand elasticities.', 'Close substitutes, a narrow market definition, a larger share of income and time to adjust tend to increase the magnitude of PED. Necessity and habit often reduce it. YED changes with income group and the good’s status in the household budget. XED magnitude depends on substitution or joint use.'],
+    ['Apply elasticities to taxes, subsidies, changes in real income and related prices.', 'With relatively less elastic demand than supply, buyers bear more of a small tax or receive more per unit of a subsidy. Governments consider quantity effects and revenue, including substitution. Firms use YED in planning for real-income changes and XED to forecast switching after a competitor’s price change or extra demand following cheaper complements.'],
+    ['Explain and calculate the relationship between PED and total revenue.', 'Total revenue is P × Q. For a small price rise on an inelastic part of demand, the proportional quantity fall is smaller and revenue rises. On an elastic part revenue falls. At unit point elasticity a marginal price change has no first-order effect. For a finite change, calculate both actual revenues.'],
+  ], terms:[['PED','%Δ quantity demanded ÷ %Δ own price.'],['YED','%Δ quantity demanded ÷ %Δ real income.'],['XED','%Δ quantity demanded of A ÷ %Δ price of B.'],['Total revenue','Price multiplied by quantity sold.']],
+  chain:'The price of a rival rises → Consumers switch to a close substitute → Its demand increases and XED is positive → The firm can plan capacity or reconsider its price',
+  example:'Demand for a particular cinema may be elastic if several cinemas serve the same neighbourhood, even if demand for a broader category of local leisure is less elastic.',
+  worked:'Price rises from £10 to £12 (+20%) and purchases fall from 100 to 90 (−10%). PED = −0.5. Revenue rises from £1,000 to £1,080. If real income rises 8% and demand for budget meals falls 4%, YED = −0.5.',
+  mastery:'A straight demand curve has constant slope but changing point elasticity because P/Q changes. For finite changes, don’t infer equal revenue solely from initial-base percentage PED = −1. Demand and supply jointly determine tax incidence.',
+  pitfall:'Use the price of B in the XED denominator and compare |PED| with one. Higher sales revenue does not demonstrate higher profit.',
+  summary:'Select the relevant denominator, preserve the sign, interpret magnitude and link the result to decisions.',
+  supplement:'Point elasticity is slope in Q-per-price units multiplied by P/Q. This gives the exact local revenue relationship illustrated in the diagram lab.',
+}),
+lesson({
+  id:'1.2.4', title:'Supply', sourcePages:'1.2 notes, PDF pp. 10–12', diagrams:['supply','market'],
+  req:[
+    ['Distinguish movements along the supply curve from shifts.', 'Supply is the quantity producers are willing and able to sell at each price during a period. A rise in own price causes an extension along a fixed upward-sloping supply curve. A fall causes a contraction. An increase in supply shifts the curve right, equivalently down when viewed at a fixed quantity.'],
+    ['Explain the conditions that cause supply to shift.', 'Input prices, technology and productivity, indirect taxes and subsidies, the number of sellers, weather and prices of alternative outputs can change willingness to produce at any given price. Cheaper imported inputs after a currency appreciation can increase supply if the cost saving reaches firms. Joint products can respond together, while competing uses of fixed resources may move in opposite directions.'],
+  ], terms:[['Supply','Willingness and ability to sell at a range of prices in a period.'],['Extension of supply','An increase in quantity supplied following a rise in own price.'],['Conditions of supply','Non-price influences on supply at a given own price.']],
+  chain:'Energy costs rise for glass makers → Marginal production cost increases → Less glass is profitable at each selling price → Supply shifts left, increasing equilibrium price and reducing quantity if demand is unchanged',
+  example:'Improved irrigation can increase output offered at every crop price. A higher crop price following stronger demand instead changes quantity supplied along the old curve.',
+  mastery:'A shock can affect demand too. When several shifts are plausible, state the assumption or explain why the final price or quantity depends on relative magnitudes.',
+  pitfall:'Use the product’s own price for the movement rule. A higher wage is an input-cost change and shifts supply of the product.',
+  summary:'Physical and financial conditions shift supply. The product’s own price moves quantity along it.',
+}),
+lesson({
+  id:'1.2.5', title:'Elasticity of supply', sourcePages:'1.2 notes, PDF pp. 12–14 (heading misnumbered there)', diagrams:['pes'],
+  req:[
+    ['Understand price elasticity of supply.', 'PES measures the responsiveness of quantity supplied to a change in own price, holding supply conditions fixed.'],
+    ['Calculate PES.', 'PES = percentage change in quantity supplied divided by percentage change in price. Use percentages and the stated or starting base.'],
+    ['Interpret perfectly and relatively elastic and inelastic supply.', 'A vertical curve is perfectly inelastic (zero). PES between zero and one is relatively inelastic, one is unitary, and above one is relatively elastic. A horizontal curve represents perfectly elastic supply in the limiting competitive model.'],
+    ['Explain the factors that influence PES.', 'Stocks, spare capacity, readily available inputs, low entry barriers and flexible production increase responsiveness. Perishability, long production lead times, skilled labour constraints and geographic limits reduce it.'],
+    ['Distinguish the short run from the long run and apply the distinction to PES.', 'At least one input is fixed in the short run. All inputs can vary in the long run. Time allows firms to expand capacity and enables entry, generally raising PES. Scarce land or binding rules can still limit responsiveness.'],
+  ], terms:[['PES','%Δ quantity supplied ÷ %Δ own price.'],['Short run','A period with at least one fixed factor of production.'],['Spare capacity','Resources currently available for extra output.']],
+  chain:'A rise in house prices increases expected returns → Builders face fixed land approvals and training constraints in the short run → Output responds weakly → Construction and entry can make supply more responsive over time',
+  example:'A bakery with unsold inventory can put more bread on shelves quickly. A coastal town cannot instantly add hotel rooms during an event.',
+  worked:'If price increases from £25 to £30 (+20%) and quantity supplied rises from 300 to 330 (+10%), PES = 0.5, so supply is relatively inelastic.',
+  mastery:'Point PES depends on both slope and the point being measured. A straight upward line passing through the origin has unit PES throughout.',
+  pitfall:'PES is about response to own price. Easier access to stocks can change responsiveness, while a permanent input-cost fall shifts the curve.',
+  summary:'Calculate a percentage ratio, compare with one, and explain the producer’s capacity to adjust.',
+}),
+lesson({
+  id:'1.2.6', title:'Price determination', sourcePages:'1.2 notes, PDF pp. 15–17', diagrams:['market'],
+  req:[
+    ['Explain how equilibrium price and quantity are determined.', 'At the competitive equilibrium the quantity buyers plan to buy equals the quantity sellers plan to sell. The intersection gives price and quantity per period.'],
+    ['Use diagrams to show excess supply and excess demand.', 'At a price below equilibrium Qd exceeds Qs. Show the horizontal distance from Qs to Qd at that price. A price above equilibrium produces excess supply, measured from Qd to Qs.'],
+    ['Explain how market forces remove excess demand and excess supply.', 'Shortages create upward pressure on price. Rising prices contract quantity demanded and extend quantity supplied. Unsold stock creates downward pressure, extending demand and contracting supply. When price adjusts freely this tends toward the intersection.'],
+    ['Use diagrams to explain effects of demand and supply shifts in real contexts.', 'A rightward demand shift raises price and quantity with upward-sloping supply. A rightward supply shift lowers price and raises quantity with downward-sloping demand. If both demand and supply rise, quantity rises but price depends on the relative shifts and slopes.'],
+  ], terms:[['Equilibrium','A price and quantity where planned demand equals planned supply.'],['Excess demand','Quantity demanded minus quantity supplied when positive.'],['Excess supply','Quantity supplied minus quantity demanded when positive.']],
+  chain:'A harvest fails → Crop supply shifts left → At the old price demand exceeds supply → Price rises until demand contracts enough to match the new quantity supplied',
+  example:'Higher rail commuting demand relative to available seats raises the equilibrium fare and journeys if fares can adjust. A binding fare cap may instead result in crowding or queues.',
+  worked:'If Qd = 100 − 2P and Qs = 20 + 2P, equilibrium is P = 20 and Q = 60. At P = 15, Qd = 70 and Qs = 50, so excess demand is 20.',
+  mastery:'Draw one shift first, then the second. For shifts with opposing price effects, use the extract to support a relative-magnitude assumption or report ambiguity.',
+  pitfall:'A demand shift usually causes a movement along the existing supply curve. Do not redraw both curves unless there is a distinct supply shock.',
+  summary:'Equilibrium clears the market. Show the gap at the old price and how price adjustment changes both quantities.',
+}),
+lesson({
+  id:'1.2.7', title:'Price mechanism', sourcePages:'1.2 notes, PDF pp. 17–19', diagrams:['market'],
+  req:[
+    ['Explain the rationing, incentive and signalling functions.', 'Price rations scarce goods by affecting who is willing and able to pay. It signals a change in relative scarcity or demand. It gives incentives to buyers to economise and firms to increase or redirect production where expected returns improve. The same price change can perform all three functions.'],
+    ['Apply the mechanism to local, national and global markets.', 'Locally, rising rents may signal housing scarcity and ration access to households with greater purchasing power. Nationally, persistent housing prices may encourage builders to expand where they can obtain land and approval. Globally, a crude oil supply disruption increases price, encouraging conservation and investment in alternatives.'],
+  ], terms:[['Rationing','Allocating scarce output among competing uses.'],['Signalling','Communicating information through a change in relative prices.'],['Incentive','A change in the payoff that encourages behavioural adjustment.']],
+  chain:'An oil supply restriction raises crude prices → The rise signals tighter availability → Users conserve or switch where possible → Producers have a stronger incentive to develop alternative supply over time',
+  example:'The 1973 oil embargo illustrates how disrupted supply can transmit signals through world energy prices. The immediate response depends on fuel substitutes and installed capital.',
+  mastery:'Willingness to pay reflects both preference and income, so a price that clears a market can leave needs unmet. Signals can also omit pollution costs or reflect market power.',
+  pitfall:'Name the agent and behavioural response for incentive. A high price can signal scarcity without increasing supply when capacity is fixed.',
+  summary:'Explain what the price tells agents, who can afford the good and how each side adjusts.',
+}),
+lesson({
+  id:'1.2.8', title:'Consumer and producer surplus', sourcePages:'1.2 notes, PDF pp. 19–21', diagrams:['surplus','tax'],
+  req:[
+    ['Distinguish consumer and producer surplus.', 'Consumer surplus is willingness to pay minus the price paid, summed over units bought. Producer surplus is the price received minus the minimum required to supply those units. In the competitive marginal-cost model it is revenue less variable cost and can differ from profit because fixed costs remain.'],
+    ['Illustrate consumer and producer surplus on demand and supply diagrams.', 'Consumer surplus lies below demand and above the price up to the quantity traded. Producer surplus lies above supply and below price up to that quantity. Use actual buyer and seller prices when they differ. With straight lines, a triangular area uses half base times height.'],
+    ['Explain how demand and supply changes affect the surpluses.', 'A rightward supply shift generally lowers price, increases quantity and raises consumer surplus when demand is fixed. A rightward demand shift with supply fixed raises producer surplus. The change in producer surplus after its own supply shift or consumer surplus after its own demand shift can depend on curve shapes and the shock.'],
+  ], terms:[['Consumer surplus','Willingness to pay minus actual expenditure.'],['Producer surplus','Revenue above the minimum required to supply output.'],['Total surplus','Consumer plus producer surplus in a simple market without wedges.']],
+  chain:'Technology lowers marginal costs → Supply shifts out → Equilibrium price falls and sales rise → Existing buyers gain a price saving and new buyers gain some surplus',
+  example:'A customer willing to pay £70 for a ticket bought for £50 obtains £20 consumer surplus. A seller whose minimum acceptable amount is £35 receives £15 producer surplus.',
+  worked:'At Q = 40, with price £10, demand intercept £18 and supply intercept £4, CS = ½ × 40 × 8 = £160 and PS = ½ × 40 × 6 = £120.',
+  mastery:'When a price control creates a shortage, who obtains the units affects realised consumer surplus. The optimistic diagram assumes the goods go to buyers with the highest willingness to pay.',
+  pitfall:'Producer surplus is the area above supply. Revenue is the full price-times-quantity rectangle.',
+  summary:'Read the vertical gap, shade only to quantity traded, and distinguish surplus from revenue and profit.',
+}),
+lesson({
+  id:'1.2.9', title:'Indirect taxes and subsidies', sourcePages:'1.2 notes, PDF pp. 21–24', diagrams:['tax','subsidy','surplus'],
+  req:[['Use supply, demand and elasticities to analyse tax and subsidy impacts, incidence and the producer/consumer subsidy areas.', 'A specific tax shifts the buyer-price supply curve vertically by a fixed amount. An ad valorem tax is proportional to the seller price at a given quantity. A tax normally raises the buyer price, lowers the net seller price and reduces quantity. Government revenue is the wedge times post-tax sales. The buyer burden is the buyer-price rise times sales, and the seller burden is the fall in net receipt times sales. A per-unit subsidy shifts buyer-price supply down, raises the net seller receipt, lowers the buyer price and increases sales. Government spending is the wedge times subsidised output. Split that rectangle at the original price to show the consumer and producer portions. The less elastic side typically bears more tax or receives more subsidy per unit near the initial equilibrium.']],
+  terms:[['Indirect tax','A tax on expenditure or transactions.'],['Incidence','The economic distribution of a tax burden.'],['Subsidy','A government payment that reduces effective cost or raises net receipt.']],
+  chain:'Government imposes a per-unit duty → Selling the same output requires a higher buyer price → Quantity falls and buyer and seller prices diverge → Relative responsiveness determines the division of the wedge',
+  example:'A fuel duty can raise revenue with a weak short-run demand response. In the longer run motorists may switch vehicles or travel modes, changing incidence and the quantity response.',
+  worked:'Before a £4 tax the price was £10. Afterwards buyers pay £13 and sellers keep £9 on 80 units. Buyers bear £240, sellers bear £80 and tax revenue is £320. These burden rectangles do not include lost surplus from forgone trades.',
+  mastery:'Legal responsibility for remitting a tax and economic incidence are separate. Without a pre-existing distortion a tax creates deadweight loss. A well-targeted corrective tax can increase social welfare despite reducing private surplus.',
+  pitfall:'Find the seller price by drawing down from the post-tax quantity to the original supply. Use post-policy quantity for revenue or spending.',
+  summary:'Draw the wedge, label the two prices, calculate the rectangle, and explain incidence using both elasticities.',
+}),
+lesson({
+  id:'1.2.10', title:'Alternative views of consumer behaviour', sourcePages:'1.2 notes, PDF pp. 24–25',
+  req:[['Explain the influence of others, habits and weakness at computation.', 'Social norms and herding can make others’ choices affect demand. Habit reduces decision effort but can lock consumers into a subscription or regular purchase even after better options appear. Computational weakness makes comparing unit prices, compound interest or tariff structures difficult. Present bias can encourage delay in saving despite a stated long-run intention.']],
+  terms:[['Herding','Following the observed decisions of others.'],['Habitual behaviour','Repeating a decision with limited reconsideration.'],['Bounded rationality','Decision-making limited by information, time or cognitive ability.']],
+  chain:'A multipack looks cheaper → The consumer uses a rule of thumb instead of calculating unit price → Chooses a more expensive price per gram → Visible unit labels can reduce the computation cost',
+  example:'A household keeps renewing a familiar energy tariff even though a comparable deal is cheaper. Switching effort and perceived quality can explain part of the behaviour.',
+  mastery:'Following others may convey information and sticking to a familiar product can save search costs. Establish the relevant benchmark and compare the observed choice with a feasible alternative under the same preferences.',
+  pitfall:'Distinguish a lack of information from difficulty processing information already available.',
+  summary:'Identify a specific behavioural channel and explain how it changes a decision.',
+  supplement:'Present bias describes disproportionate weight on immediate costs and benefits. It supports the pensions example in the supplied notes.',
+}),
+lesson({
+  id:'1.3.1', title:'Types of market failure', sourcePages:'1.3 notes, PDF p. 2', diagrams:['negative','positive'],
+  req:[
+    ['Explain market failure as inefficient allocation of resources.', 'Market failure occurs when decentralised allocation fails to maximise social welfare. If marginal social benefits and costs differ at the market quantity, moving output toward the social optimum can improve total welfare under the model’s assumptions. A high price or a low quantity alone does not diagnose market failure.'],
+    ['Explain externalities, under-provision of public goods and information gaps.', 'Unpriced third-party effects drive a wedge between private and social incentives. Non-excludability weakens payments for public goods. Missing or unevenly held information can make decisions respond to perceived benefits and costs that differ from actual ones. Identify which mechanism applies before selecting a policy.'],
+  ], terms:[['Market failure','A market allocation that is socially inefficient.'],['Allocative efficiency','In this model, output where marginal social benefit equals marginal social cost.'],['Welfare loss','The social surplus forgone compared with an efficient allocation.']],
+  chain:'A factory ignores harm to neighbours → Its supply reflects private costs → Market output exceeds the social optimum → Cutting the excess units can save more social cost than benefit lost',
+  example:'Compare second-hand cars with poor quality disclosure, street lighting with weak payment incentives, and air pollution from factories with unpriced third-party harm.',
+  mastery:'Several failures can coexist. Low use of preventive care may reflect spillovers, financial constraints and inaccurate beliefs. Each mechanism calls for a different comparison of interventions.',
+  pitfall:'Separate efficiency from equity. Unequal access can motivate policy without by itself proving the marginal social condition fails.',
+  summary:'Diagnose why decisions diverge from social welfare and identify whether output is too high, too low or missing.',
+}),
+lesson({
+  id:'1.3.2', title:'Externalities', sourcePages:'1.3 notes, PDF pp. 2–4', diagrams:['negative','positive','negativeConsumption','positiveProduction'],
+  req:[
+    ['Distinguish private, external and social costs.', 'Private costs are borne by parties making the decision. External costs fall on third parties outside the transaction. Social costs include both. At the margin, MSC = MPC + MEC when marginal external cost is positive.'],
+    ['Distinguish private, external and social benefits.', 'Private benefit goes to the decision maker, external benefit to third parties and social benefit includes both. At the margin, MSB = MPB + MEB for a positive spillover. Marginal values describe one additional unit.'],
+    ['Use marginal diagrams for production external costs, market and social equilibria, and welfare loss.', 'With no consumption spillover, MPB = MSB. Draw MSC above MPC. MPB = MPC determines market output and MSB = MSC determines lower efficient output. Shade between MSC and MSB from efficient to market output to show the welfare loss from overproduction.'],
+    ['Use marginal diagrams for consumption external benefits, market and social equilibria, and welfare gain.', 'With no production spillover, MPC = MSC. Draw MSB above MPB. The market chooses the lower quantity at MPB = MPC. The social optimum is where MSB = MSC. Shade between MSB and MSC from market to efficient output to show the welfare gain available by expanding provision.'],
+    ['Explain impacts of externalities and intervention on different agents and markets.', 'Air pollution harms residents and imposes public health costs. A levy can reduce harm while raising consumer prices and squeezing some producers. Education or vaccination may create third-party benefits. A subsidy can raise participation while taxpayers finance the spend. Explain how the policy changes the marginal incentive and who gains or loses.'],
+  ], terms:[['Externality','An uncompensated cost or benefit to a third party from an economic activity.'],['MPC / MSC','Cost to the decision maker / society from one more unit.'],['MPB / MSB','Benefit to the decision maker / society from one more unit.'],['Pigouvian tax','A corrective levy calibrated to marginal external cost at the efficient output in the basic model.']],
+  chain:'Vaccination protects some third parties → MSB exceeds MPB → The private equilibrium provides too few doses → A suitably designed subsidy can align marginal incentives and recover welfare',
+  example:'Aircraft noise can impose sleep disruption on residents. The damage differs by flight time and location, so a flat charge per flight may be poorly targeted.',
+  worked:'If the extra unit brings £42 of private benefit and £11 of external benefit, MSB is £53. With MSC £46, that unit yields £7 net benefit.',
+  mastery:'The welfare triangle represents the marginal social gains lost over the wrong quantity interval. It differs from total external damage. Marginal external costs can be constant, increasing or varying by place and time.',
+  pitfall:'A negative production externality usually shifts the social cost curve relative to the private cost curve. A positive consumption externality changes the benefit curves.',
+  summary:'Identify the affected curve, distinguish the two equilibria and shade the social gap over the excess or missing units.',
+  supplement:'The negative consumption and positive production diagrams extend the two explicit specification diagrams. Merit and demerit reasoning can also involve misperceived private effects. Positive consumption spillovers occur where MSB exceeds MPB.',
+}),
+lesson({
+  id:'1.3.3', title:'Public goods', sourcePages:'1.3 notes, PDF p. 5',
+  req:[
+    ['Distinguish public and private goods using rivalry and excludability.', 'A pure public good is non-rival and non-excludable. One additional user does not reduce the service available to others and excluding non-payers is impractical. Street lighting can fit the definition. Private goods such as meals are rival and excludable. Classify the service, not its ownership or funding.'],
+    ['Explain the free-rider problem and private under-provision.', 'If someone can benefit without paying, they have an incentive to understate willingness to pay and rely on others. Unreliable revenue discourages provision even if aggregate willingness to pay exceeds costs. Tax funding, bundling and community arrangements can sometimes overcome this, but efficient scale still requires evidence on costs and benefits.'],
+  ], terms:[['Non-rivalry','One person’s use does not reduce the benefit available to others.'],['Non-excludability','It is infeasible or costly to prevent non-payers benefiting.'],['Free rider','Someone who benefits without contributing to the cost.']],
+  chain:'Non-payers receive light from a street lamp → Each household has an incentive to withhold payment → A supplier cannot capture enough aggregate value → Market provision may be below the efficient level',
+  example:'A flood alert heard by multiple households has properties of a public good. A hospital bed is rival even when government pays for access.',
+  mastery:'Non-rival goods can have positive provision costs. To value an extra public good unit, aggregate beneficiaries’ marginal willingness to pay vertically because they share the same available amount.',
+  pitfall:'Publicly provided does not establish either defining property. Test congestion and exclusion separately.',
+  summary:'Use both defining properties and explain why voluntary payment may fail.',
+  supplement:'A club good is excludable and non-rival up to capacity. A common-pool resource is rival and hard to exclude users from, such as an open-access fish stock.',
+}),
+lesson({
+  id:'1.3.4', title:'Information gaps', sourcePages:'1.3 notes, PDF p. 6',
+  req:[
+    ['Distinguish symmetric and asymmetric information.', 'Under symmetric information, parties have similar information. Both can be equally uninformed. With asymmetric information, one party knows something important that the other does not, such as a car’s repair history or an insured buyer’s underlying risk.'],
+    ['Explain why imperfect information leads to resource misallocation.', 'If users underestimate future benefits of pensions, purchases can be lower than they would choose with better information. If buyers cannot identify high-quality second-hand cars, they may offer a pooled price too low for good sellers, lowering average quality and reducing worthwhile trade. Disclosure, credible guarantees and comparison tools can improve decisions but cost resources.'],
+  ], terms:[['Information gap','Missing relevant information for an economic decision.'],['Asymmetric information','One party to a transaction has better relevant information.'],['Adverse selection','Hidden characteristics alter who participates before a deal.']],
+  chain:'Used-car buyers cannot observe quality → Buyers offer a price reflecting expected average quality → Some high-quality owners withdraw → The market can lose mutually beneficial trades',
+  example:'Pension charges disclosed in inconsistent formats can make evaluation difficult. Standardised total-cost comparisons help only when users understand and trust the figures.',
+  mastery:'Separate hidden information before contracting from hidden behaviour after contracting. Consider whether better information would change the margin of choice or whether price, habits and access still dominate.',
+  pitfall:'Symmetric does not mean complete. Inaccurate beliefs can produce too much or too little demand.',
+  summary:'Identify who knows what, explain how decisions respond to perceived costs and benefits, and show the resulting misallocation.',
+  supplement:'The notes equate symmetry with perfection and describe some pre-contract examples as moral hazard. Equal information can be incomplete. Moral hazard concerns hidden actions and changed incentives after an agreement.',
+}),
+lesson({
+  id:'1.4.1', title:'Government intervention in markets', sourcePages:'1.4 notes, PDF pp. 2–9', diagrams:['tax','subsidy','ceiling','floor','permits','negative','positive'],
+  req:[
+    ['Explain the purpose of intervention and diagram indirect taxes, subsidies, and maximum and minimum prices.', 'A specific duty adds a fixed charge per unit and an ad valorem duty adds a percentage of taxable value. A corrective tax can reduce an activity with external costs, while a subsidy can expand an activity with external benefits. A binding maximum price is below the free-market price and creates excess demand. A binding minimum is above it and creates excess supply. The volume traded is normally limited by the short side unless the state buys surplus or alters supply. A price control may pursue affordability or minimum incomes even where the objective is distributional.'],
+    ['Explain tradable pollution permits, state provision, information and regulation.', 'A cap limits total covered emissions. Firms can sell unused permits, so those with cheaper abatement tend to cut more. State funding can overcome public-good free riding and may use private contractors. Information campaigns or mandatory labels target decision errors. Regulation sets limits or requirements and may work well when serious damage requires a direct standard. Monitoring, enforcement, compliance and administrative costs affect all these tools.'],
+  ], terms:[['Specific tax','Fixed monetary amount per unit.'],['Ad valorem tax','Percentage levy on taxable value.'],['Binding price ceiling','A legal maximum below unregulated equilibrium.'],['Binding price floor','A legal minimum above unregulated equilibrium.'],['Tradable permit','A transferable entitlement to emit a specified amount.']],
+  chain:'Government caps emissions and issues tradable permits → Emitting uses a permit with a market value → Low-abatement-cost firms cut more and sell permits → Total covered emissions can meet the cap at lower cost given enforcement and active trading',
+  example:'A rent cap can help existing tenants who keep accommodation. New renters may face longer searches or tighter eligibility and landlords may reduce maintenance or supply over time.',
+  worked:'If a cap yields Qd = 120 and Qs = 80, excess demand is 40 and at most 80 units trade in the basic model. A producer floor with Qs = 140 and Qd = 100 produces a surplus of 40 units. If government buys all 40 at £12, it spends £480 before storage.',
+  mastery:'Match the instrument to the failure. A flat output duty poorly targets damage that varies by location or emissions intensity. Permits give quantity certainty for covered emissions if enforced, while a levy fixes the unit price of the charge. Compare government information and implementation costs.',
+  pitfall:'A cap on price is different from a cap on emissions. Check whether a price control binds before drawing a market shortage or surplus.',
+  summary:'Identify the policy’s target, draw its market effect, then assess welfare, distribution and practical implementation.',
+  supplement:'The permits lab models the market for emissions allowances. Supply is fixed at the cap and demand reflects willingness to pay to avoid abatement.',
+}),
+lesson({
+  id:'1.4.2', title:'Government failure', sourcePages:'1.4 notes, PDF pp. 9–11', diagrams:['floor','ceiling','tax','subsidy'],
+  req:[
+    ['Explain government failure as intervention causing a net welfare loss.', 'Compare the outcome after intervention with a credible counterfactual. If the additional social costs, including administration and lost alternatives, exceed the benefits, intervention causes net welfare loss. A policy that leaves some market failure can still improve welfare.'],
+    ['Explain distortion of price signals, unintended consequences, excessive administrative costs and information gaps.', 'A price support can encourage output whose value is below its cost. Consumers or firms may change behaviour in ways policymakers did not intend. Monitoring and administration use scarce resources. Governments may misjudge external damages, responsiveness or programme demand and set the wrong tax, subsidy or target.'],
+    ['Apply government failure to different markets.', 'Agricultural support can create stockpiles and affect overseas producers if surpluses are disposed of cheaply. A hospital waiting-time target can encourage reclassification or divert work away from unmeasured quality. An overly generous energy subsidy can pay for installations that would have happened anyway, leaving less funding for other uses.'],
+  ], terms:[['Government failure','Intervention that leads to a net social welfare loss.'],['Counterfactual','An estimate of what would have happened without the intervention or under an alternative policy.'],['Unintended consequence','A behavioural or market effect outside the original policy objective.']],
+  chain:'A guaranteed farm price raises expected returns → Farmers expand output while buyers contract demand → Government buys and stores the excess → Storage, waste and distorted production can outweigh stabilisation gains',
+  example:'A grant intended to increase training may mostly pay for courses firms had already planned. Administrative spending and forgone alternative training matter when estimating net additional benefits.',
+  mastery:'Build a counterfactual for each option and distinguish transfers from real resource costs. Government revenue is not automatically a welfare gain, and budgetary spending is not by itself a measure of net welfare.',
+  pitfall:'Demonstrate a plausible net welfare loss rather than simply naming an unintended consequence.',
+  summary:'Compare benefits with full social costs across realistic alternatives and explain the mechanism of any backfire.',
+}),
+]
+
+export const topicIndex: Record<string, Topic> = Object.assign(Object.create(null), Object.fromEntries(topics.map(topic => [topic.id, topic])))
+export const sectionOf = (id: string) => id.split('.').slice(0, 2).join('.')
